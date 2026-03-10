@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FIT LIFE — GYM Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Exo+2:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button{cursor:pointer;font-family:inherit}
+input,select{font-family:inherit}
+
+/* ===== ROOT VARIABLES ===== */
+:root{
+  --bg:#060a0f;
+  --bg2:#0a1018;
+  --bg3:#0f1924;
+  --bg4:#141f2e;
+  --bdr:#192538;
+  --bdr2:#1f3045;
+  --red:#ff3c00;
+  --red2:#ff7700;
+  --cyan:#00e5ff;
+  --green:#39ff14;
+  --gold:#ffd700;
+  --violet:#b983ff;
+  --txt:#e0eeff;
+  --txt2:#5a8aaa;
+  --txt3:#233a50;
+  --sw:245px;
+  --th:60px;
+  --r:12px;
+  --r2:7px;
+  --fh:'Black Ops One',cursive;
+  --fb:'Exo 2',sans-serif;
+  --fm:'Share Tech Mono',monospace;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--fb);
+  font-size:14px;
+  display:flex;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* animated grid bg */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(-45deg,transparent,transparent 38px,rgba(0,229,255,0.013) 38px,rgba(0,229,255,0.013) 39px),
+    radial-gradient(ellipse 70% 50% at 15% 15%,rgba(255,60,0,0.05),transparent),
+    radial-gradient(ellipse 60% 60% at 85% 85%,rgba(0,229,255,0.04),transparent);
+}
+
+/* ===========================
+   SIDEBAR
+=========================== */
+.sidebar{
+  width:var(--sw);
+  background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);
+  border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:300;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+
+.logo-area{
+  padding:20px 16px;
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:12px;
+}
+.logo-ico{
+  width:46px;height:46px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;
+  box-shadow:0 0 28px rgba(255,60,0,0.7);
+  animation:firePulse 2.5s ease-in-out infinite;
+}
+@keyframes firePulse{
+  0%,100%{box-shadow:0 0 20px rgba(255,60,0,0.5)}
+  50%{box-shadow:0 0 50px rgba(255,110,0,0.95),0 0 80px rgba(255,60,0,0.35)}
+}
+.logo-text{font-family:var(--fh);font-size:22px;letter-spacing:5px;line-height:1}
+.logo-text span{color:var(--red)}
+
+.snav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.ni{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 13px;border-radius:var(--r2);
+  color:var(--txt2);
+  font-size:12.5px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;
+  transition:all .2s;
+  border-left:3px solid transparent;
+  cursor:pointer;user-select:none;
+}
+.ni i{font-size:14px;width:17px;text-align:center;transition:color .2s}
+.ni:hover{background:var(--bg3);color:var(--txt);border-left-color:var(--bdr2)}
+.ni.active{background:rgba(255,60,0,0.1);color:var(--red);border-left-color:var(--red)}
+.ni.active i{color:var(--red);filter:drop-shadow(0 0 6px var(--red))}
+
+.sfoot{padding:16px 16px;border-top:1px solid var(--bdr);text-align:center}
+.clk{font-family:var(--fm);font-size:21px;color:var(--red);letter-spacing:3px}
+.dtd{font-size:11px;color:var(--txt3);margin-top:5px;letter-spacing:1px}
+
+/* ===========================
+   TOPBAR
+=========================== */
+.topbar{
+  position:fixed;top:0;left:var(--sw);right:0;
+  height:var(--th);
+  background:rgba(6,10,15,0.97);
+  border-bottom:1px solid var(--bdr);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;
+  padding:0 24px;gap:14px;z-index:200;
+}
+.menu-btn{
+  background:none;border:none;color:var(--txt2);
+  font-size:19px;padding:7px;border-radius:7px;display:none;
+}
+.menu-btn:hover{color:var(--red);background:var(--bg3)}
+.tb-title{font-family:var(--fh);font-size:17px;letter-spacing:6px;flex:1;color:var(--txt)}
+.tb-right{display:flex;align-items:center;gap:14px}
+.notif{position:relative;color:var(--txt2);font-size:17px}
+.ndot{
+  position:absolute;top:-3px;right:-3px;
+  width:8px;height:8px;background:var(--red);
+  border-radius:50%;display:none;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.ndot.on{display:block}
+.admin-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--bdr2);
+  border-radius:25px;padding:6px 16px;
+  font-size:12px;color:var(--txt2);font-weight:600;
+}
+.admin-pill i{color:var(--red)}
+
+/* ===========================
+   MAIN CONTENT
+=========================== */
+.content{
+  margin-left:var(--sw);margin-top:var(--th);
+  padding:28px 28px 70px;
+  flex:1;position:relative;z-index:1;
+}
+
+/* sections */
+.sec{display:none;animation:fadeUp .32s ease}
+.sec.active{display:block}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* page heading */
+.ph{margin-bottom:24px;padding-left:16px;border-left:4px solid var(--red)}
+.ph h1{font-family:var(--fh);font-size:32px;letter-spacing:5px;line-height:1}
+.ph h1 b{color:var(--red);font-style:normal}
+.ph p{color:var(--txt3);font-size:13px;margin-top:6px;letter-spacing:.5px}
+.mt22{margin-top:22px}
+
+/* ===========================
+   KPI CARDS
+=========================== */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(185px,1fr));
+  gap:14px;margin-bottom:24px;
+}
+.kcard{
+  background:var(--bg2);
+  border:1px solid var(--bdr);
+  border-top:3px solid var(--c,var(--red));
+  border-radius:var(--r);padding:20px 16px;
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+  transition:transform .22s,box-shadow .22s;
+}
+.kcard:hover{transform:translateY(-4px);box-shadow:0 10px 35px rgba(0,0,0,.5)}
+.kico{
+  width:48px;height:48px;border-radius:10px;
+  background:rgba(255,255,255,0.04);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;color:var(--c,var(--red));flex-shrink:0;
+}
+.kval{display:block;font-family:var(--fh);font-size:26px;letter-spacing:1px;color:var(--txt);line-height:1}
+.klbl{display:block;font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+.kbg{position:absolute;right:-4px;bottom:-10px;font-family:var(--fh);font-size:55px;color:rgba(255,255,255,.023);pointer-events:none}
+
+/* ===========================
+   PANELS
+=========================== */
+.panel,.fpanel{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:20px}
+.ph2{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--txt2);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:9px;
+}
+.ph2 i{color:var(--red)}
+.ph2row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ph2row .ph2{margin:0}
+.drow{display:flex;gap:16px;flex-wrap:wrap}
+.drow>.panel{flex:1;min-width:240px}
+
+/* ===========================
+   FORM ELEMENTS
+=========================== */
+.fpt{
+  font-size:12px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--txt2);
+  margin-bottom:15px;display:flex;align-items:center;gap:9px;
+}
+.fpt i{color:var(--red)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--txt3)}
+.fg input,.fg select,
+.srow input,.srow select{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--r2);padding:10px 12px;
+  color:var(--txt);font-size:13.5px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  width:100%;
+}
+.fg input:focus,.fg select:focus,.srow input:focus{
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(255,60,0,.14);
+}
+.fg select option{background:var(--bg3)}
+.fbtns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===========================
+   BUTTONS
+=========================== */
+.btn,.btng,.btnsm,.btnx{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:var(--r2);border:none;
+  font-family:var(--fb);font-size:12px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;transition:all .22s;
+}
+.btn{background:var(--red);color:#fff}
+.btn:hover{background:#ff5522;transform:translateY(-2px);box-shadow:0 6px 22px rgba(255,60,0,.45)}
+.btng{background:transparent;border:1px solid var(--bdr2);color:var(--txt2)}
+.btng:hover{background:var(--bg3);color:var(--txt)}
+.btnsm{background:rgba(255,60,0,.1);border:1px solid rgba(255,60,0,.35);color:var(--red);padding:6px 14px;font-size:11px}
+.btnsm:hover{background:rgba(255,60,0,.22)}
+.btnx{
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.28);
+  color:var(--cyan);padding:9px 16px;font-size:11px;
+  width:100%;justify-content:center;margin-top:10px;
+}
+.btnx:hover{background:rgba(0,229,255,.18)}
+.chiprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{
+  background:var(--bg3);border:1px solid var(--bdr);
+  color:var(--txt2);padding:5px 12px;border-radius:var(--r2);
+  font-size:10px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;transition:all .2s;
+}
+.chip:hover{background:var(--bg4);color:var(--txt);border-color:var(--bdr2)}
+.dsatag{
+  font-size:9px;font-weight:700;letter-spacing:1px;
+  background:rgba(0,229,255,.1);color:var(--cyan);
+  border:1px solid rgba(0,229,255,.25);
+  border-radius:4px;padding:2px 7px;text-transform:uppercase;
+}
+.nbadge{
+  background:var(--red);color:#fff;
+  border-radius:20px;padding:1px 9px;
+  font-size:10px;font-weight:700;margin-left:8px;
+}
+
+/* ===========================
+   TABLE
+=========================== */
+.tscroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{
+  background:var(--bg3);color:var(--txt3);
+  font-size:10px;font-weight:700;letter-spacing:1.8px;
+  text-transform:uppercase;padding:10px 14px;
+  text-align:left;border-bottom:1px solid var(--bdr);white-space:nowrap;
+}
+.tbl td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--txt);white-space:nowrap}
+.tbl tbody tr:hover{background:rgba(255,60,0,.03)}
+.pchip{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.dibtn{background:none;border:none;color:var(--txt3);font-size:13px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.dibtn:hover{color:var(--red);background:rgba(255,60,0,.1)}
+
+/* ===========================
+   STACK FEED & QUEUE
+=========================== */
+.feed{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto}
+.feed li{
+  padding:7px 12px;background:var(--bg3);border-radius:var(--r2);
+  font-size:12px;border-left:3px solid var(--red2);
+  animation:sli .25s ease;
+}
+@keyframes sli{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:translateX(0)}}
+.qbelt{display:flex;flex-wrap:wrap;gap:7px;min-height:48px;align-items:flex-start}
+.qchip{
+  background:rgba(0,229,255,.09);border:1px solid rgba(0,229,255,.28);
+  color:var(--cyan);padding:5px 13px;border-radius:20px;
+  font-size:11px;font-family:var(--fm);
+  animation:popIn .25s ease;
+}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ===========================
+   BAR CHART
+=========================== */
+.barchart{display:flex;flex-direction:column;gap:10px}
+.brow{display:flex;align-items:center;gap:10px}
+.blbl{width:70px;font-size:11px;color:var(--txt2);text-align:right;flex-shrink:0}
+.btrack{flex:1;height:10px;background:var(--bg3);border-radius:10px;overflow:hidden}
+.bfill{height:100%;border-radius:10px;transition:width .7s cubic-bezier(.25,.8,.25,1)}
+.bcnt{width:26px;font-size:11px;color:var(--txt);flex-shrink:0}
+
+/* ===========================
+   TRAINER CARDS
+=========================== */
+.trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.trtile{
+  background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:20px 16px;text-align:center;
+  transition:transform .22s,border-color .22s;position:relative;
+}
+.trtile:hover{transform:translateY(-5px);border-color:var(--red)}
+.travatar{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-size:24px;color:#fff;
+  margin:0 auto 13px;
+  box-shadow:0 5px 25px rgba(255,60,0,.4);
+}
+.trname{font-weight:700;font-size:15px;margin-bottom:4px}
+.trspec{color:var(--red);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.trdet{font-size:11.5px;color:var(--txt2);margin:3px 0}
+.trdel{
+  position:absolute;top:10px;right:10px;
+  background:none;border:none;color:var(--txt3);font-size:13px;
+  cursor:pointer;border-radius:4px;padding:3px 6px;
+}
+.trdel:hover{color:var(--red);background:rgba(255,60,0,.1)}
+
+/* ===========================
+   QUEUE LIST
+=========================== */
+.qlist{display:flex;flex-direction:column;gap:8px;min-height:70px;max-height:290px;overflow-y:auto}
+.qentry{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;
+  background:rgba(0,229,255,.055);
+  border:1px solid rgba(0,229,255,.16);
+  border-radius:var(--r2);font-size:13px;
+  animation:sli .25s ease;
+}
+.qnum{
+  width:24px;height:24px;background:var(--cyan);color:#000;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;font-family:var(--fm);
+}
+
+/* ===========================
+   PLANS
+=========================== */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.ptile{
+  background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:28px 22px;
+  position:relative;overflow:hidden;transition:transform .3s;
+}
+.ptile:hover{transform:translateY(-7px)}
+.ptile::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.p-silver::before{background:linear-gradient(90deg,#999,#ddd)}
+.p-gold::before{background:linear-gradient(90deg,#ffd700,#ffaa00)}
+.p-platinum::before{background:linear-gradient(90deg,#a78bfa,#00e5ff)}
+.p-diamond::before{background:linear-gradient(90deg,var(--red),var(--gold),var(--cyan))}
+.prbn{font-family:var(--fh);font-size:22px;letter-spacing:3px;margin-bottom:6px}
+.p-silver .prbn{color:#ccc}
+.p-gold .prbn{color:var(--gold)}
+.p-platinum .prbn{color:#c4b5fd}
+.p-diamond .prbn{background:linear-gradient(90deg,var(--red),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pamt{font-family:var(--fh);font-size:36px;letter-spacing:2px;margin-bottom:18px}
+.pamt sub{font-size:14px;color:var(--txt2);font-family:var(--fb)}
+.pfeats{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.pfeats li{font-size:13px;display:flex;align-items:center;gap:9px;color:var(--txt2)}
+.pfeats .fa-check{color:var(--green)}
+.pfeats .fa-xmark{color:var(--txt3)}
+.pmem{font-size:11px;color:var(--txt3);border-top:1px solid var(--bdr);padding-top:12px}
+.pmem strong{color:var(--txt)}
+
+/* ===========================
+   SEARCH
+=========================== */
+.srow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.srow input{flex:1;min-width:210px}
+.alginfo{font-size:11.5px;color:var(--cyan);font-family:var(--fm);min-height:18px;padding:4px 0;letter-spacing:.5px}
+mark{background:rgba(255,60,0,.22);color:var(--red);border-radius:3px;padding:0 2px}
+
+/* ===========================
+   DSA DEMO
+=========================== */
+.dsagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}
+.dsacard{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:20px}
+.dsattl{font-family:var(--fh);font-size:18px;letter-spacing:3px;color:var(--cyan);margin-bottom:9px}
+.dsacard p{font-size:12.5px;color:var(--txt2);line-height:1.75}
+.dsaout{
+  margin-top:12px;background:#020d0a;
+  border:1px solid rgba(0,229,255,.2);
+  border-radius:var(--r2);padding:11px 13px;
+  font-size:11.5px;color:var(--green);
+  font-family:var(--fm);white-space:pre-wrap;
+  min-height:48px;max-height:210px;overflow-y:auto;
+  line-height:1.75;display:none;
+}
+.dsaout.show{display:block;animation:fadeUp .3s ease}
+
+/* ===========================
+   TOAST
+=========================== */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  padding:13px 22px;border-radius:var(--r);
+  font-size:13px;font-family:var(--fb);font-weight:600;
+  opacity:0;transform:translateY(18px);
+  transition:all .3s;z-index:9999;pointer-events:none;
+  max-width:330px;background:var(--bg3);
+  border:1px solid var(--bdr2);color:var(--txt);
+  box-shadow:0 16px 60px rgba(0,0,0,.8);
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--gold);color:var(--gold)}
+
+/* ===========================
+   MISC
+=========================== */
+.muted{color:var(--txt3);font-size:12px}
+.tc{text-align:center;padding:20px !important}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+@media(max-width:920px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .topbar{left:0}
+  .content{margin-left:0;padding:14px 14px 60px}
+  .menu-btn{display:flex}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:540px){
+  .kpi-grid{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-ico"><i class="fas fa-fire-flame-curved"></i></div>
+    <div class="logo-text">FIT<span>LIFE</span></div>
+  </div>
+  <nav class="snav">
+    <div class="ni active" onclick="go('dashboard',this)"><i class="fas fa-gauge-high"></i><span>Dashboard</span></div>
+    <div class="ni" onclick="go('members',this)"><i class="fas fa-users"></i><span>Members</span></div>
+    <div class="ni" onclick="go('trainers',this)"><i class="fas fa-person-running"></i><span>Trainers</span></div>
+    <div class="ni" onclick="go('attendance',this)"><i class="fas fa-clipboard-check"></i><span>Attendance</span></div>
+    <div class="ni" onclick="go('plans',this)"><i class="fas fa-id-card"></i><span>Plans</span></div>
+    <div class="ni" onclick="go('equipment',this)"><i class="fas fa-dumbbell"></i><span>Equipment</span></div>
+    <div class="ni" onclick="go('search',this)"><i class="fas fa-magnifying-glass"></i><span>Search</span></div>
+    <div class="ni" onclick="go('dsa',this)"><i class="fas fa-code-branch"></i><span>DSA Demo</span></div>
+  </nav>
+  <div class="sfoot">
+    <div class="clk" id="clk">--:--:--</div>
+    <div class="dtd" id="dtd"></div>
+  </div>
+</aside>
+
+<!-- ========== TOPBAR ========== -->
+<header class="topbar">
+  <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    <i class="fas fa-bars"></i>
+  </button>
+  <div class="tb-title" id="tbttl">DASHBOARD</div>
+  <div class="tb-right">
+    <div class="notif"><i class="fas fa-bell"></i><span class="ndot" id="ndot"></span></div>
+    <div class="admin-pill"><i class="fas fa-shield-halved"></i> Admin</div>
+  </div>
+</header>
+
+<!-- ========== CONTENT ========== -->
+<main class="content">
+
+<!-- ====== DASHBOARD ====== -->
+<section id="sec-dashboard" class="sec active">
+  <div class="ph"><h1>GYM <b>OVERVIEW</b></h1><p>Live statistics — FitLife GYM Management System</p></div>
+
+  <div class="kpi-grid">
+    <div class="kcard" style="--c:#ff3c00">
+      <div class="kico"><i class="fas fa-users"></i></div>
+      <div><span class="kval" id="kM">0</span><span class="klbl">Total Members</span></div>
+      <div class="kbg" id="kbM">0</div>
+    </div>
+    <div class="kcard" style="--c:#00e5ff">
+      <div class="kico"><i class="fas fa-user-check"></i></div>
+      <div><span class="kval" id="kA">0</span><span class="klbl">Today Check-ins</span></div>
+      <div class="kbg" id="kbA">0</div>
+    </div>
+    <div class="kcard" style="--c:#ffd700">
+      <div class="kico"><i class="fas fa-chalkboard-teacher"></i></div>
+      <div><span class="kval" id="kT">0</span><span class="klbl">Trainers</span></div>
+      <div class="kbg" id="kbT">0</div>
+    </div>
+    <div class="kcard" style="--c:#39ff14">
+      <div class="kico"><i class="fas fa-indian-rupee-sign"></i></div>
+      <div><span class="kval" id="kR">₹0</span><span class="klbl">Monthly Revenue</span></div>
+      <div class="kbg" id="kbR">0</div>
+    </div>
+    <div class="kcard" style="--c:#b983ff">
+      <div class="kico"><i class="fas fa-dumbbell"></i></div>
+      <div><span class="kval" id="kE">0</span><span class="klbl">Equipment</span></div>
+      <div class="kbg" id="kbE">0</div>
+    </div>
+  </div>
+
+  <div class="drow">
+    <div class="panel">
+      <div class="ph2"><i class="fas fa-layer-group"></i> Action History <span class="dsatag">STACK</span></div>
+      <ul class="feed" id="stackFeed"><li class="muted">Stack is empty</li></ul>
+      <br><button class="btnsm" onclick="undoLast()"><i class="fas fa-rotate-left"></i> Undo Last Action</button>
+    </div>
+    <div class="panel">
+      <div class="ph2"><i class="fas fa-arrow-right-arrow-left"></i> Check-in Queue <span class="dsatag">QUEUE</span></div>
+      <div class="qbelt" id="qbelt"><span class="muted">Queue empty</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph2"><i class="fas fa-chart-simple"></i> Plan Distribution</div>
+      <div class="barchart" id="planChart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MEMBERS ====== -->
+<section id="sec-members" class="sec">
+  <div class="ph"><h1>MEMBER <b>MANAGEMENT</b></h1><p>Register, manage and sort all gym members</p></div>
+
+  <div class="fpanel">
+    <div class="fpt"><i class="fas fa-user-plus"></i> Register New Member</div>
+    <div class="fgrid">
+      <div class="fg"><label>Full Name *</label><input id="mN" type="text" placeholder="e.g. Arjun Sharma"/></div>
+      <div class="fg"><label>Age *</label><input id="mAg" type="number" placeholder="e.g. 25" min="10" max="80"/></div>
+      <div class="fg"><label>Phone *</label><input id="mPh" type="tel" placeholder="e.g. 9876543210"/></div>
+      <div class="fg"><label>Email</label><input id="mEm" type="email" placeholder="e.g. arjun@email.com"/></div>
+      <div class="fg"><label>Gender</label>
+        <select id="mGn"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+      <div class="fg"><label>Membership Plan *</label>
+        <select id="mPl">
+          <option value="Silver">Silver — ₹799/mo</option>
+          <option value="Gold">Gold — ₹1299/mo</option>
+          <option value="Platinum">Platinum — ₹1999/mo</option>
+          <option value="Diamond">Diamond — ₹3499/mo</option>
+        </select>
+      </div>
+      <div class="fg"><label>Assigned Trainer</label><select id="mTr"><option value="None">No Trainer</option></select></div>
+      <div class="fg"><label>Fitness Goal</label>
+        <select id="mGo">
+          <option>Weight Loss</option><option>Muscle Gain</option>
+          <option>Endurance</option><option>Flexibility</option><option>General Fitness</option>
+        </select>
+      </div>
+    </div>
+    <div class="fbtns">
+      <button class="btn" onclick="addMember()"><i class="fas fa-plus"></i> Register Member</button>
+      <button class="btng" onclick="clrMember()"><i class="fas fa-eraser"></i> Clear Form</button>
+    </div>
+  </div>
+
+  <div class="panel mt22">
+    <div class="ph2row">
+      <div class="ph2"><i class="fas fa-list-ul"></i> All Members <span class="nbadge" id="mBadge">0</span></div>
+      <div class="chiprow">
+        <span style="font-size:10px;color:var(--txt3)">SORT BY:</span>
+        <div class="chip" onclick="sortM('name','bubble')">Name <span class="dsatag">BUBBLE</span></div>
+        <div class="chip" onclick="sortM('age','selection')">Age <span class="dsatag">SELECT</span></div>
+        <div class="chip" onclick="sortM('plan','insertion')">Plan <span class="dsatag">INSERT</span></div>
+        <div class="chip" onclick="sortM('joinDate','bubble')">Date</div>
+      </div>
+    </div>
+    <div class="tscroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Age</th><th>Phone</th><th>Gender</th>
+            <th>Plan</th><th>Trainer</th><th>Goal</th><th>Joined</th><th>Del</th>
+          </tr>
+        </thead>
+        <tbody id="mTbody">
+          <tr><td colspan="10" class="muted tc">No members yet. Register above ↑</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ====== TRAINERS ====== -->
+<section id="sec-trainers" class="sec">
+  <div class="ph"><h1>TRAINER <b>PANEL</b></h1><p>Add and manage all gym trainers</p></div>
+
+  <div class="fpanel">
+    <div class="fpt"><i class="fas fa-user-tie"></i> Add New Trainer</div>
+    <div class="fgrid">
+      <div class="fg"><label>Name *</label><input id="tN" type="text" placeholder="e.g. Vikram Singh"/></div>
+      <div class="fg"><label>Specialization *</label><input id="tSp" type="text" placeholder="e.g. CrossFit, Yoga"/></div>
+      <div class="fg"><label>Experience (yrs) *</label><input id="tEx" type="number" placeholder="e.g. 6" min="0"/></div>
+      <div class="fg"><label>Phone *</label><input id="tPh" type="tel" placeholder="e.g. 9988776655"/></div>
+      <div class="fg"><label>Shift</label>
+        <select id="tSh">
+          <option>Morning (6AM–2PM)</option>
+          <option>Evening (2PM–10PM)</option>
+          <option>Full Day</option>
+        </select>
+      </div>
+      <div class="fg"><label>Certification</label><input id="tCe" type="text" placeholder="e.g. NSCA-CPT"/></div>
+    </div>
+    <div class="fbtns">
+      <button class="btn" onclick="addTrainer()"><i class="fas fa-plus"></i> Add Trainer</button>
+      <button class="btng" onclick="clrTrainer()"><i class="fas fa-eraser"></i> Clear</button>
+    </div>
+  </div>
+
+  <div class="trgrid mt22" id="trGrid">
+    <div class="muted tc" style="grid-column:1/-1">No trainers added yet.</div>
+  </div>
+</section>
+
+<!-- ====== ATTENDANCE ====== -->
+<section id="sec-attendance" class="sec">
+  <div class="ph"><h1>ATTENDANCE <b>TRACKER</b></h1><p>Queue-based daily check-in system</p></div>
+
+  <div class="fpanel">
+    <div class="fpt"><i class="fas fa-fingerprint"></i> Mark Check-In <span class="dsatag">QUEUE ENQUEUE</span></div>
+    <div class="fgrid">
+      <div class="fg"><label>Select Member *</label><select id="attM"><option value="">-- Select Member --</option></select></div>
+      <div class="fg"><label>Date *</label><input id="attD" type="date"/></div>
+      <div class="fg"><label>Session Type</label>
+        <select id="attT">
+          <option>General Workout</option><option>Personal Training</option>
+          <option>Group Class</option><option>Cardio Session</option>
+        </select>
+      </div>
+    </div>
+    <div class="fbtns">
+      <button class="btn" onclick="checkIn()"><i class="fas fa-circle-check"></i> Check In (Enqueue)</button>
+      <button class="btng" onclick="checkOut()"><i class="fas fa-right-from-bracket"></i> Check Out (Dequeue)</button>
+    </div>
+  </div>
+
+  <div class="drow mt22">
+    <div class="panel" style="flex:1.1">
+      <div class="ph2"><i class="fas fa-people-arrows"></i> Live Queue <span class="dsatag">QUEUE</span></div>
+      <div class="qlist" id="qList"><p class="muted">Queue is empty</p></div>
+    </div>
+    <div class="panel" style="flex:2.2">
+      <div class="ph2"><i class="fas fa-table-list"></i> Attendance Log</div>
+      <div class="tscroll">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Member</th><th>Date</th><th>Time</th><th>Session</th><th>Status</th></tr></thead>
+          <tbody id="attTbody"><tr><td colspan="6" class="muted tc">No records yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== PLANS ====== -->
+<section id="sec-plans" class="sec">
+  <div class="ph"><h1>MEMBERSHIP <b>PLANS</b></h1><p>Subscription tiers and enrolled member counts</p></div>
+  <div class="pgrid">
+    <div class="ptile p-silver">
+      <div class="prbn">SILVER</div>
+      <div class="pamt">₹799<sub>/mo</sub></div>
+      <ul class="pfeats">
+        <li><i class="fas fa-check"></i> Gym Access (6AM–10PM)</li>
+        <li><i class="fas fa-check"></i> Locker Room</li>
+        <li><i class="fas fa-check"></i> Basic Equipment</li>
+        <li><i class="fas fa-xmark"></i> Personal Trainer</li>
+        <li><i class="fas fa-xmark"></i> Diet Plan</li>
+        <li><i class="fas fa-xmark"></i> Sauna Access</li>
+      </ul>
+      <div class="pmem">Enrolled: <strong id="pc-Silver">0</strong></div>
+    </div>
+    <div class="ptile p-gold">
+      <div class="prbn">GOLD</div>
+      <div class="pamt">₹1299<sub>/mo</sub></div>
+      <ul class="pfeats">
+        <li><i class="fas fa-check"></i> 24/7 Gym Access</li>
+        <li><i class="fas fa-check"></i> Locker Room</li>
+        <li><i class="fas fa-check"></i> All Equipment</li>
+        <li><i class="fas fa-check"></i> Group Classes</li>
+        <li><i class="fas fa-xmark"></i> Diet Plan</li>
+        <li><i class="fas fa-xmark"></i> Sauna Access</li>
+      </ul>
+      <div class="pmem">Enrolled: <strong id="pc-Gold">0</strong></div>
+    </div>
+    <div class="ptile p-platinum">
+      <div class="prbn">PLATINUM ⭐</div>
+      <div class="pamt">₹1999<sub>/mo</sub></div>
+      <ul class="pfeats">
+        <li><i class="fas fa-check"></i> 24/7 Gym Access</li>
+        <li><i class="fas fa-check"></i> Premium Locker</li>
+        <li><i class="fas fa-check"></i> All Equipment</li>
+        <li><i class="fas fa-check"></i> Personal Trainer</li>
+        <li><i class="fas fa-check"></i> Diet Plan</li>
+        <li><i class="fas fa-xmark"></i> Sauna Access</li>
+      </ul>
+      <div class="pmem">Enrolled: <strong id="pc-Platinum">0</strong></div>
+    </div>
+    <div class="ptile p-diamond">
+      <div class="prbn">DIAMOND 💎</div>
+      <div class="pamt">₹3499<sub>/mo</sub></div>
+      <ul class="pfeats">
+        <li><i class="fas fa-check"></i> 24/7 VIP Access</li>
+        <li><i class="fas fa-check"></i> VIP Locker + Towel</li>
+        <li><i class="fas fa-check"></i> All Equipment</li>
+        <li><i class="fas fa-check"></i> Personal Trainer</li>
+        <li><i class="fas fa-check"></i> Nutrition Plan</li>
+        <li><i class="fas fa-check"></i> Sauna Access</li>
+      </ul>
+      <div class="pmem">Enrolled: <strong id="pc-Diamond">0</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== EQUIPMENT ====== -->
+<section id="sec-equipment" class="sec">
+  <div class="ph"><h1>EQUIPMENT <b>INVENTORY</b></h1><p>Track and manage all gym equipment</p></div>
+  <div class="fpanel">
+    <div class="fpt"><i class="fas fa-dumbbell"></i> Add Equipment Item</div>
+    <div class="fgrid">
+      <div class="fg"><label>Equipment Name *</label><input id="eqN" type="text" placeholder="e.g. Treadmill"/></div>
+      <div class="fg"><label>Category</label>
+        <select id="eqC">
+          <option>Cardio</option><option>Strength</option>
+          <option>Flexibility</option><option>Functional</option><option>Recovery</option>
+        </select>
+      </div>
+      <div class="fg"><label>Quantity *</label><input id="eqQ" type="number" placeholder="e.g. 5" min="1"/></div>
+      <div class="fg"><label>Condition</label>
+        <select id="eqCd">
+          <option>Excellent</option><option>Good</option><option>Fair</option><option>Needs Repair</option>
+        </select>
+      </div>
+    </div>
+    <div class="fbtns">
+      <button class="btn" onclick="addEquip()"><i class="fas fa-plus"></i> Add to Inventory</button>
+    </div>
+  </div>
+  <div class="panel mt22">
+    <div class="ph2row">
+      <div class="ph2"><i class="fas fa-boxes-stacked"></i> Equipment List</div>
+      <div class="chip" onclick="sortEquip()">Sort A–Z <span class="dsatag">BUBBLE</span></div>
+    </div>
+    <div class="tscroll">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Name</th><th>Category</th><th>Qty</th><th>Condition</th><th>Del</th></tr></thead>
+        <tbody id="eqTbody"><tr><td colspan="6" class="muted tc">No equipment added yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SEARCH ====== -->
+<section id="sec-search" class="sec">
+  <div class="ph"><h1>MEMBER <b>SEARCH</b></h1><p>Linear Search O(n) vs Binary Search O(log n)</p></div>
+  <div class="fpanel">
+    <div class="fpt"><i class="fas fa-magnifying-glass"></i> Search Engine</div>
+    <div class="srow">
+      <input id="sQ" type="text" placeholder="Search by name, phone, plan, goal..." oninput="runSearch()"/>
+      <select id="sAlgo" onchange="runSearch()">
+        <option value="linear">🔍 Linear Search — O(n)</option>
+        <option value="binary">⚡ Binary Search — O(log n)</option>
+      </select>
+      <button class="btn" onclick="runSearch()"><i class="fas fa-search"></i> Search</button>
+    </div>
+    <div class="alginfo" id="algInfo"></div>
+  </div>
+  <div class="panel mt22">
+    <div class="ph2">Search Results</div>
+    <div class="tscroll">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Name</th><th>Age</th><th>Phone</th><th>Plan</th><th>Trainer</th><th>Goal</th></tr></thead>
+        <tbody id="sTbody"><tr><td colspan="7" class="muted tc">Type a query above to search</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ====== DSA DEMO ====== -->
+<section id="sec-dsa" class="sec">
+  <div class="ph"><h1>DSA <b>CONCEPTS DEMO</b></h1><p>Click any button → output shown here + in Browser Console (F12)</p></div>
+  <div class="dsagrid">
+
+    <div class="dsacard">
+      <div class="dsattl">ARRAY / LIST</div>
+      <p>Foundation of this system. All members, trainers, equipment stored in JavaScript Arrays. Supports push, pop, filter, map, reduce operations.</p>
+      <button class="btnx" onclick="demoArr()"><i class="fas fa-play"></i> Run Array Demo</button>
+      <div class="dsaout" id="do-arr"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">STACK (LIFO)</div>
+      <p>Last In First Out. Every user action is PUSH'd onto the stack. The Undo button POP's the most recent action and reverses it.</p>
+      <button class="btnx" onclick="demoStack()"><i class="fas fa-play"></i> Run Stack Demo</button>
+      <div class="dsaout" id="do-stk"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">QUEUE (FIFO)</div>
+      <p>First In First Out. Members ENQUEUE when they check in. DEQUEUE when they check out. Processes in arrival order like a real waiting line.</p>
+      <button class="btnx" onclick="demoQueue()"><i class="fas fa-play"></i> Run Queue Demo</button>
+      <div class="dsaout" id="do-que"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">BUBBLE SORT</div>
+      <p>O(n²) worst case. Compares adjacent elements and swaps if out of order. Optimized with early-exit flag. Used to sort members by name A–Z.</p>
+      <button class="btnx" onclick="demoBubble()"><i class="fas fa-play"></i> Run Bubble Sort</button>
+      <div class="dsaout" id="do-bub"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">SELECTION SORT</div>
+      <p>O(n²) all cases. Finds the minimum element each pass and places it at the correct position. Minimum number of swaps among O(n²) sorts.</p>
+      <button class="btnx" onclick="demoSelect()"><i class="fas fa-play"></i> Run Selection Sort</button>
+      <div class="dsaout" id="do-sel"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">INSERTION SORT</div>
+      <p>O(n²) worst / O(n) best. Builds sorted array one element at a time. Best performance on nearly-sorted data. Used to sort by membership plan.</p>
+      <button class="btnx" onclick="demoInsert()"><i class="fas fa-play"></i> Run Insertion Sort</button>
+      <div class="dsaout" id="do-ins"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">LINEAR SEARCH</div>
+      <p>O(n) time. Scans every element sequentially. Works on unsorted data. Used for full-text search across name, phone, plan, and goal fields.</p>
+      <button class="btnx" onclick="demoLinear()"><i class="fas fa-play"></i> Run Linear Search</button>
+      <div class="dsaout" id="do-lin"></div>
+    </div>
+
+    <div class="dsacard">
+      <div class="dsattl">BINARY SEARCH</div>
+      <p>O(log n) time. Requires pre-sorted array. Divides search space in half each step. Shows step-by-step trace of every midpoint comparison.</p>
+      <button class="btnx" onclick="demoBinary()"><i class="fas fa-play"></i> Run Binary Search</button>
+      <div class="dsaout" id="do-bin"></div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- =====================================================
+     JAVASCRIPT — App Logic + All DSA Implementations
+===================================================== -->
+<script>
+
+// =====================================================
+// DATA STORE — Arrays / List (DSA Concept 1)
+// =====================================================
+var members    = [];   // Array — list of all gym members
+var trainers   = [];   // Array — list of all trainers
+var equipment  = [];   // Array — equipment inventory
+var attendance = [];   // Array — attendance log records
+
+var actionStack  = []; // Stack — LIFO: undo history
+var checkinQueue = []; // Queue — FIFO: check-in line
+
+var mId = 1, tId = 1, eId = 1, aId = 1;
+
+var PRICE  = { Silver: 799, Gold: 1299, Platinum: 1999, Diamond: 3499 };
+var PCOLOR = { Silver: '#bbb', Gold: '#ffd700', Platinum: '#c4b5fd', Diamond: '#ff3c00' };
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+function go(id, el) {
+  document.querySelectorAll('.sec').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(function(n){ n.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  document.getElementById('tbttl').textContent = id.toUpperCase();
+  if (id === 'dashboard') refreshDash();
+  if (id === 'plans')     refreshPlans();
+  if (window.innerWidth < 920) document.getElementById('sidebar').classList.remove('open');
+}
+
+// =====================================================
+// LIVE CLOCK
+// =====================================================
+function tick() {
+  var n = new Date();
+  document.getElementById('clk').textContent =
+    n.toLocaleTimeString('en-IN', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('dtd').textContent =
+    n.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  setTimeout(tick, 1000);
+}
+tick();
+
+// =====================================================
+// TOAST NOTIFICATION
+// =====================================================
+function showToast(msg, type) {
+  type = type || 'ok';
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+// =====================================================
+// DSA CONCEPT 2: STACK (LIFO)
+// Used for: Undo / Action History
+// =====================================================
+function stackPush(action) {
+  actionStack.push(action); // PUSH to top
+  console.log('%c[STACK PUSH] "' + action.lbl + '" | Depth: ' + actionStack.length,
+    'color:#ff7700;font-weight:bold;font-size:12px');
+  renderStack();
+  document.getElementById('ndot').classList.add('on');
+}
+
+function undoLast() {
+  if (!actionStack.length) { showToast('Nothing to undo!', 'err'); return; }
+  var last = actionStack.pop(); // POP from top
+  console.log('%c[STACK POP] Undone: "' + last.lbl + '" | Depth: ' + actionStack.length,
+    'color:#ff3300;font-weight:bold;font-size:12px');
+  if (last.type === 'ADD_MEMBER')  { members   = members.filter(function(m){ return m.id !== last.id; });  renderMTable(); populateMDrop(); }
+  if (last.type === 'ADD_TRAINER') { trainers  = trainers.filter(function(t){ return t.id !== last.id; }); renderTGrid();  populateTDrop(); }
+  if (last.type === 'ADD_EQUIP')   { equipment = equipment.filter(function(e){ return e.id !== last.id; });renderEqTable(); }
+  if (last.type === 'CHECKIN')     {
+    checkinQueue = checkinQueue.filter(function(q){ return q.id !== last.id; });
+    attendance   = attendance.filter(function(a){ return a.id !== last.id; });
+    renderQueueUI(); renderAttLog();
+  }
+  refreshDash(); refreshPlans(); renderStack();
+  showToast('Undid: ' + last.lbl, 'info');
+}
+
+function renderStack() {
+  var ul = document.getElementById('stackFeed');
+  if (!actionStack.length) { ul.innerHTML = '<li class="muted">Stack is empty</li>'; return; }
+  var html = '';
+  var items = actionStack.slice().reverse().slice(0, 5);
+  items.forEach(function(a){ html += '<li>' + aico(a.type) + ' ' + a.lbl + '</li>'; });
+  ul.innerHTML = html;
+}
+
+function aico(t) {
+  var map = { ADD_MEMBER:'👤', ADD_TRAINER:'🏋', ADD_EQUIP:'🔩', CHECKIN:'✅', DEL_MEMBER:'🗑', DEL_TRAINER:'🗑' };
+  return map[t] || '•';
+}
+
+// =====================================================
+// DSA CONCEPT 3: QUEUE (FIFO)
+// Used for: Gym Check-in / Check-out Line
+// =====================================================
+function enqueue(rec) {
+  checkinQueue.push(rec); // Add to REAR
+  console.log('%c[QUEUE ENQUEUE] "' + rec.mName + '" | Size: ' + checkinQueue.length,
+    'color:#00e5ff;font-weight:bold;font-size:12px');
+  renderQueueUI();
+}
+
+function checkOut() {
+  if (!checkinQueue.length) { showToast('Queue is empty!', 'err'); return; }
+  var front = checkinQueue.shift(); // Remove from FRONT
+  console.log('%c[QUEUE DEQUEUE] "' + front.mName + '" | Size: ' + checkinQueue.length,
+    'color:#009aaa;font-weight:bold;font-size:12px');
+  showToast(front.mName + ' checked out', 'ok');
+  renderQueueUI(); refreshDash();
+}
+
+function renderQueueUI() {
+  var belt = document.getElementById('qbelt');
+  var list = document.getElementById('qList');
+  if (!checkinQueue.length) {
+    belt.innerHTML = '<span class="muted">Queue empty</span>';
+    if (list) list.innerHTML = '<p class="muted">Queue is empty</p>';
+    return;
+  }
+  var bHtml = '';
+  checkinQueue.forEach(function(q, i){ bHtml += '<div class="qchip">' + (i+1) + '. ' + q.mName + '</div>'; });
+  belt.innerHTML = bHtml;
+  if (list) {
+    var lHtml = '';
+    checkinQueue.forEach(function(q, i){
+      lHtml += '<div class="qentry"><div class="qnum">' + (i+1) + '</div><div>' +
+        '<div style="font-weight:700">' + q.mName + '</div>' +
+        '<div style="font-size:10.5px;color:var(--txt3)">' + q.sType + ' · ' + q.time + '</div>' +
+        '</div></div>';
+    });
+    list.innerHTML = lHtml;
+  }
+}
+
+// =====================================================
+// DSA CONCEPT 4: BUBBLE SORT — O(n²)
+// Compares adjacent elements and swaps if out of order
+// =====================================================
+function bubbleSort(arr, key) {
+  var a = arr.slice();
+  var n = a.length;
+  var sw = 0, cmp = 0;
+  for (var i = 0; i < n - 1; i++) {
+    var swapped = false;
+    for (var j = 0; j < n - i - 1; j++) {
+      cmp++;
+      var x = a[j][key], y = a[j+1][key];
+      if (typeof x === 'string') { x = x.toLowerCase(); y = y.toLowerCase(); }
+      if (x > y) {
+        var tmp = a[j]; a[j] = a[j+1]; a[j+1] = tmp;
+        sw++; swapped = true;
+      }
+    }
+    if (!swapped) break; // Early exit optimization
+  }
+  console.log('%c[BUBBLE SORT] key="' + key + '" | Comparisons: ' + cmp + ' | Swaps: ' + sw,
+    'color:#39ff14;font-weight:bold');
+  return { sorted: a, cmp: cmp, sw: sw };
+}
+
+// =====================================================
+// DSA CONCEPT 5: SELECTION SORT — O(n²)
+// Finds minimum element each pass, places at start
+// =====================================================
+function selectionSort(arr, key) {
+  var a = arr.slice();
+  var n = a.length;
+  var sw = 0, cmp = 0;
+  for (var i = 0; i < n - 1; i++) {
+    var mi = i;
+    for (var j = i + 1; j < n; j++) {
+      cmp++;
+      var x = a[j][key], y = a[mi][key];
+      if (typeof x === 'string') { x = x.toLowerCase(); y = y.toLowerCase(); }
+      if (x < y) mi = j;
+    }
+    if (mi !== i) {
+      var tmp = a[i]; a[i] = a[mi]; a[mi] = tmp; sw++;
+    }
+  }
+  console.log('%c[SELECTION SORT] key="' + key + '" | Comparisons: ' + cmp + ' | Swaps: ' + sw,
+    'color:#39ff14;font-weight:bold');
+  return { sorted: a, cmp: cmp, sw: sw };
+}
+
+// =====================================================
+// DSA CONCEPT 6: INSERTION SORT — O(n²)/O(n) best
+// Builds sorted array one element at a time
+// =====================================================
+function insertionSort(arr, key) {
+  var a = arr.slice();
+  var cmp = 0, sh = 0;
+  for (var i = 1; i < a.length; i++) {
+    var cur = a[i];
+    var j = i - 1;
+    while (j >= 0) {
+      cmp++;
+      var x = a[j][key], y = cur[key];
+      if (typeof x === 'string') { x = x.toLowerCase(); y = y.toLowerCase(); }
+      if (x > y) { a[j+1] = a[j]; j--; sh++; }
+      else break;
+    }
+    a[j+1] = cur;
+  }
+  console.log('%c[INSERTION SORT] key="' + key + '" | Comparisons: ' + cmp + ' | Shifts: ' + sh,
+    'color:#39ff14;font-weight:bold');
+  return { sorted: a, cmp: cmp, sh: sh };
+}
+
+function sortM(key, algo) {
+  if (!members.length) { showToast('No members to sort!', 'err'); return; }
+  var r;
+  if (algo === 'bubble')    r = bubbleSort(members, key);
+  if (algo === 'selection') r = selectionSort(members, key);
+  if (algo === 'insertion') r = insertionSort(members, key);
+  members = r.sorted;
+  renderMTable();
+  showToast('Sorted by "' + key + '" [' + algo.toUpperCase() + ' SORT] — ' + r.cmp + ' comparisons', 'info');
+}
+
+function sortEquip() {
+  if (!equipment.length) { showToast('No equipment to sort!', 'err'); return; }
+  equipment = bubbleSort(equipment, 'name').sorted;
+  renderEqTable();
+  showToast('Equipment sorted A–Z [BUBBLE SORT]', 'info');
+}
+
+// =====================================================
+// DSA CONCEPT 7: LINEAR SEARCH — O(n)
+// Scans every element sequentially
+// =====================================================
+function linearSearch(q) {
+  var lq = q.toLowerCase();
+  var cmp = 0, res = [];
+  for (var i = 0; i < members.length; i++) {
+    cmp++;
+    var m = members[i];
+    if (m.name.toLowerCase().indexOf(lq) !== -1 ||
+        m.phone.indexOf(lq) !== -1 ||
+        m.plan.toLowerCase().indexOf(lq) !== -1 ||
+        m.goal.toLowerCase().indexOf(lq) !== -1 ||
+        (m.email && m.email.toLowerCase().indexOf(lq) !== -1)) {
+      res.push(m);
+    }
+  }
+  console.log('%c[LINEAR SEARCH] query="' + q + '" | Scanned: ' + cmp + ' | Found: ' + res.length,
+    'color:#00e5ff;font-weight:bold');
+  return { res: res, cmp: cmp };
+}
+
+// =====================================================
+// DSA CONCEPT 8: BINARY SEARCH — O(log n)
+// Divides sorted array in half each step
+// =====================================================
+function binarySearch(q) {
+  var sorted = members.slice().sort(function(a, b){
+    return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+  });
+  var t = q.toLowerCase();
+  var lo = 0, hi = sorted.length - 1, steps = 0;
+  var log = [];
+
+  while (lo <= hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    steps++;
+    var mv = sorted[mid].name.toLowerCase();
+    log.push('Step ' + steps + ': lo=' + lo + ' | mid=' + mid + ' | hi=' + hi + ' → "' + sorted[mid].name + '"');
+    if (mv.indexOf(t) === 0) {
+      var l = mid - 1, r = mid + 1;
+      var found = [sorted[mid]];
+      while (l >= 0 && sorted[l].name.toLowerCase().indexOf(t) === 0) found.unshift(sorted[l--]);
+      while (r < sorted.length && sorted[r].name.toLowerCase().indexOf(t) === 0) found.push(sorted[r++]);
+      log.forEach(function(s){ console.log('  ' + s); });
+      console.log('%c[BINARY SEARCH] "' + q + '" found in ' + steps + ' steps',
+        'color:#00e5ff;font-weight:bold');
+      return { res: found, steps: steps, log: log };
+    } else if (mv < t) {
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  log.forEach(function(s){ console.log('  ' + s); });
+  console.log('%c[BINARY SEARCH] "' + q + '" NOT FOUND in ' + steps + ' steps',
+    'color:#ff3c00;font-weight:bold');
+  return { res: [], steps: steps, log: log };
+}
+
+function runSearch() {
+  var q    = document.getElementById('sQ').value.trim();
+  var algo = document.getElementById('sAlgo').value;
+  var tb   = document.getElementById('sTbody');
+  var ai   = document.getElementById('algInfo');
+
+  if (!q) {
+    tb.innerHTML = '<tr><td colspan="7" class="muted tc">Type a query above to search</td></tr>';
+    ai.textContent = '';
+    return;
+  }
+
+  var res, info;
+  if (algo === 'linear') {
+    var lr = linearSearch(q);
+    res  = lr.res;
+    info = 'LINEAR SEARCH — Scanned all ' + lr.cmp + ' records | ' + res.length + ' match(es) found';
+  } else {
+    var br = binarySearch(q);
+    res  = br.res;
+    info = 'BINARY SEARCH — Sorted first, then ' + br.steps + ' step(s) | ' + res.length + ' match(es) found';
+  }
+
+  ai.textContent = info;
+
+  if (!res.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="muted tc">No results found</td></tr>';
+    return;
+  }
+
+  var html = '';
+  res.forEach(function(m, i){
+    html += '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><strong>' + hl(m.name, q) + '</strong></td>' +
+      '<td>' + m.age + '</td>' +
+      '<td>' + hl(m.phone, q) + '</td>' +
+      '<td><span class="pchip" style="background:' + PCOLOR[m.plan] + '22;color:' + PCOLOR[m.plan] + ';border:1px solid ' + PCOLOR[m.plan] + '55">' + m.plan + '</span></td>' +
+      '<td>' + m.trainer + '</td>' +
+      '<td>' + hl(m.goal, q) + '</td>' +
+      '</tr>';
+  });
+  tb.innerHTML = html;
+}
+
+function hl(text, q) {
+  var re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+// =====================================================
+// MEMBER CRUD
+// =====================================================
+function addMember() {
+  var name    = document.getElementById('mN').value.trim();
+  var age     = parseInt(document.getElementById('mAg').value);
+  var phone   = document.getElementById('mPh').value.trim();
+  var email   = document.getElementById('mEm').value.trim();
+  var gender  = document.getElementById('mGn').value;
+  var plan    = document.getElementById('mPl').value;
+  var trainer = document.getElementById('mTr').value;
+  var goal    = document.getElementById('mGo').value;
+
+  if (!name || isNaN(age) || !phone) { showToast('Fill all required (*) fields!', 'err'); return; }
+  if (age < 10 || age > 80)          { showToast('Age must be between 10 and 80', 'err'); return; }
+
+  var m = {
+    id: mId++, name: name, age: age, phone: phone, email: email,
+    gender: gender, plan: plan, trainer: trainer, goal: goal,
+    joinDate: new Date().toLocaleDateString('en-IN')
+  };
+
+  members.push(m); // Array push — List concept
+  stackPush({ type: 'ADD_MEMBER', id: m.id, lbl: 'Add Member: ' + name });
+
+  console.log('%c[ARRAY] Member added. List size: ' + members.length, 'color:#39ff14');
+  console.table([m]);
+
+  renderMTable(); populateMDrop(); refreshDash(); refreshPlans(); clrMember();
+  showToast(name + ' registered successfully!', 'ok');
+}
+
+function delMember(id) {
+  var m = members.find(function(x){ return x.id === id; });
+  if (!m) return;
+  members = members.filter(function(x){ return x.id !== id; });
+  stackPush({ type: 'DEL_MEMBER', id: id, lbl: 'Delete Member: ' + m.name });
+  console.log('%c[ARRAY] Member removed. List size: ' + members.length, 'color:#ff4400');
+  renderMTable(); populateMDrop(); refreshDash(); refreshPlans();
+  showToast(m.name + ' removed', 'info');
+}
+
+function renderMTable(data) {
+  data = data || members;
+  document.getElementById('mBadge').textContent = members.length;
+  var tb = document.getElementById('mTbody');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="10" class="muted tc">No members found</td></tr>';
+    return;
+  }
+  var html = '';
+  data.forEach(function(m, i){
+    html += '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><strong>' + m.name + '</strong></td>' +
+      '<td>' + m.age + '</td>' +
+      '<td>' + m.phone + '</td>' +
+      '<td>' + m.gender + '</td>' +
+      '<td><span class="pchip" style="background:' + PCOLOR[m.plan] + '22;color:' + PCOLOR[m.plan] + ';border:1px solid ' + PCOLOR[m.plan] + '55">' + m.plan + '</span></td>' +
+      '<td>' + m.trainer + '</td>' +
+      '<td>' + m.goal + '</td>' +
+      '<td>' + m.joinDate + '</td>' +
+      '<td><button class="dibtn" onclick="delMember(' + m.id + ')"><i class="fas fa-trash-can"></i></button></td>' +
+      '</tr>';
+  });
+  tb.innerHTML = html;
+}
+
+function clrMember() {
+  ['mN','mAg','mPh','mEm'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('mPl').value = 'Silver';
+  document.getElementById('mTr').value = 'None';
+}
+
+function populateMDrop() {
+  var s = document.getElementById('attM');
+  s.innerHTML = '<option value="">-- Select Member --</option>';
+  members.forEach(function(m){ s.innerHTML += '<option value="' + m.id + '">' + m.name + '</option>'; });
+}
+
+// =====================================================
+// TRAINER CRUD
+// =====================================================
+function addTrainer() {
+  var name  = document.getElementById('tN').value.trim();
+  var spec  = document.getElementById('tSp').value.trim();
+  var exp   = parseInt(document.getElementById('tEx').value);
+  var phone = document.getElementById('tPh').value.trim();
+  var shift = document.getElementById('tSh').value;
+  var cert  = document.getElementById('tCe').value.trim();
+
+  if (!name || !spec || isNaN(exp) || !phone) { showToast('Fill all required fields!', 'err'); return; }
+
+  var t = { id: tId++, name: name, spec: spec, exp: exp, phone: phone, shift: shift, cert: cert };
+  trainers.push(t);
+  stackPush({ type: 'ADD_TRAINER', id: t.id, lbl: 'Add Trainer: ' + name });
+  console.log('%c[ARRAY] Trainer added. List size: ' + trainers.length, 'color:#39ff14');
+
+  renderTGrid(); populateTDrop(); refreshDash(); clrTrainer();
+  showToast('Trainer ' + name + ' added!', 'ok');
+}
+
+function delTrainer(id) {
+  var t = trainers.find(function(x){ return x.id === id; });
+  if (!t) return;
+  trainers = trainers.filter(function(x){ return x.id !== id; });
+  renderTGrid(); populateTDrop(); refreshDash();
+  showToast('Trainer ' + t.name + ' removed', 'info');
+}
+
+function renderTGrid() {
+  var g = document.getElementById('trGrid');
+  if (!trainers.length) {
+    g.innerHTML = '<div class="muted tc" style="grid-column:1/-1">No trainers added yet.</div>';
+    return;
+  }
+  var html = '';
+  trainers.forEach(function(t){
+    html += '<div class="trtile">' +
+      '<button class="trdel" onclick="delTrainer(' + t.id + ')"><i class="fas fa-xmark"></i></button>' +
+      '<div class="travatar">' + t.name[0].toUpperCase() + '</div>' +
+      '<div class="trname">' + t.name + '</div>' +
+      '<div class="trspec">' + t.spec + '</div>' +
+      '<div class="trdet"><i class="fas fa-star" style="color:var(--gold);font-size:10px"></i> ' + t.exp + ' yrs experience</div>' +
+      '<div class="trdet"><i class="fas fa-phone" style="font-size:10px"></i> ' + t.phone + '</div>' +
+      '<div class="trdet"><i class="fas fa-clock" style="font-size:10px"></i> ' + t.shift + '</div>' +
+      (t.cert ? '<div class="trdet" style="color:var(--cyan)"><i class="fas fa-certificate" style="font-size:10px"></i> ' + t.cert + '</div>' : '') +
+      '</div>';
+  });
+  g.innerHTML = html;
+}
+
+function populateTDrop() {
+  var s = document.getElementById('mTr');
+  var cur = s.value;
+  s.innerHTML = '<option value="None">No Trainer</option>';
+  trainers.forEach(function(t){ s.innerHTML += '<option value="' + t.name + '">' + t.name + ' — ' + t.spec + '</option>'; });
+  s.value = cur;
+}
+
+function clrTrainer() {
+  ['tN','tSp','tEx','tPh','tCe'].forEach(function(id){ document.getElementById(id).value = ''; });
+}
+
+// =====================================================
+// ATTENDANCE (uses Queue DSA)
+// =====================================================
+function checkIn() {
+  var mid   = parseInt(document.getElementById('attM').value);
+  var date  = document.getElementById('attD').value;
+  var stype = document.getElementById('attT').value;
+
+  if (!mid || !date) { showToast('Select a member and date!', 'err'); return; }
+
+  var mem = members.find(function(m){ return m.id === mid; });
+  if (!mem) { showToast('Member not found!', 'err'); return; }
+
+  var already = checkinQueue.find(function(q){ return q.memberId === mid && q.date === date; });
+  if (already) { showToast(mem.name + ' is already in the queue!', 'err'); return; }
+
+  var time = new Date().toLocaleTimeString('en-IN', { hour12: true, hour: '2-digit', minute: '2-digit' });
+  var rec  = { id: aId++, memberId: mid, mName: mem.name, date: date, time: time, sType: stype };
+
+  enqueue(rec);          // QUEUE enqueue — FIFO
+  attendance.push(rec);  // Also log to attendance array
+  stackPush({ type: 'CHECKIN', id: rec.id, lbl: 'Check-in: ' + mem.name });
+
+  renderAttLog(); refreshDash();
+  showToast(mem.name + ' checked in!', 'ok');
+}
+
+function renderAttLog() {
+  var tb = document.getElementById('attTbody');
+  if (!attendance.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="muted tc">No records yet</td></tr>';
+    return;
+  }
+  var html = '';
+  var rev = attendance.slice().reverse();
+  rev.forEach(function(r, i){
+    html += '<tr>' +
+      '<td>' + (attendance.length - i) + '</td>' +
+      '<td>' + r.mName + '</td>' +
+      '<td>' + r.date + '</td>' +
+      '<td>' + r.time + '</td>' +
+      '<td>' + r.sType + '</td>' +
+      '<td><span style="color:var(--green);font-size:11px">● Active</span></td>' +
+      '</tr>';
+  });
+  tb.innerHTML = html;
+}
+
+// =====================================================
+// EQUIPMENT
+// =====================================================
+function addEquip() {
+  var name = document.getElementById('eqN').value.trim();
+  var cat  = document.getElementById('eqC').value;
+  var qty  = parseInt(document.getElementById('eqQ').value);
+  var cond = document.getElementById('eqCd').value;
+
+  if (!name || isNaN(qty)) { showToast('Fill all required fields!', 'err'); return; }
+
+  var e = { id: eId++, name: name, cat: cat, qty: qty, cond: cond };
+  equipment.push(e);
+  stackPush({ type: 'ADD_EQUIP', id: e.id, lbl: 'Add Equipment: ' + name });
+
+  renderEqTable(); refreshDash();
+  document.getElementById('eqN').value = '';
+  document.getElementById('eqQ').value = '';
+  showToast(name + ' added to inventory!', 'ok');
+}
+
+function delEquip(id) {
+  var e = equipment.find(function(x){ return x.id === id; });
+  if (!e) return;
+  equipment = equipment.filter(function(x){ return x.id !== id; });
+  renderEqTable(); refreshDash();
+  showToast(e.name + ' removed', 'info');
+}
+
+function renderEqTable() {
+  var tb = document.getElementById('eqTbody');
+  if (!equipment.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="muted tc">No equipment added yet</td></tr>';
+    return;
+  }
+  var cc = { Excellent: '#39ff14', Good: '#00e5ff', Fair: '#ffd700', 'Needs Repair': '#ff3c00' };
+  var html = '';
+  equipment.forEach(function(e, i){
+    html += '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><strong>' + e.name + '</strong></td>' +
+      '<td>' + e.cat + '</td>' +
+      '<td>' + e.qty + '</td>' +
+      '<td><span style="color:' + (cc[e.cond] || '#aaa') + '">' + e.cond + '</span></td>' +
+      '<td><button class="dibtn" onclick="delEquip(' + e.id + ')"><i class="fas fa-trash-can"></i></button></td>' +
+      '</tr>';
+  });
+  tb.innerHTML = html;
+}
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+function refreshDash() {
+  document.getElementById('kM').textContent = members.length;
+  document.getElementById('kA').textContent = checkinQueue.length;
+  document.getElementById('kT').textContent = trainers.length;
+  document.getElementById('kE').textContent = equipment.length;
+
+  var rev = members.reduce(function(s, m){ return s + (PRICE[m.plan] || 0); }, 0);
+  document.getElementById('kR').textContent = '₹' + rev.toLocaleString('en-IN');
+
+  document.getElementById('kbM').textContent = members.length;
+  document.getElementById('kbA').textContent = checkinQueue.length;
+  document.getElementById('kbT').textContent = trainers.length;
+  document.getElementById('kbE').textContent = equipment.length;
+  document.getElementById('kbR').textContent = rev;
+
+  renderBarChart(); renderQueueUI(); renderStack();
+}
+
+function renderBarChart() {
+  var cnt = { Silver: 0, Gold: 0, Platinum: 0, Diamond: 0 };
+  members.forEach(function(m){ if (cnt[m.plan] !== undefined) cnt[m.plan]++; });
+  var max = Math.max.apply(null, Object.values(cnt).concat([1]));
+  var html = '';
+  Object.keys(cnt).forEach(function(p){
+    var c = cnt[p];
+    html += '<div class="brow">' +
+      '<div class="blbl">' + p + '</div>' +
+      '<div class="btrack"><div class="bfill" style="width:' + ((c/max*100).toFixed(0)) + '%;background:' + PCOLOR[p] + '"></div></div>' +
+      '<div class="bcnt">' + c + '</div>' +
+      '</div>';
+  });
+  document.getElementById('planChart').innerHTML = html;
+}
+
+function refreshPlans() {
+  var cnt = { Silver: 0, Gold: 0, Platinum: 0, Diamond: 0 };
+  members.forEach(function(m){ if (cnt[m.plan] !== undefined) cnt[m.plan]++; });
+  Object.keys(cnt).forEach(function(p){
+    var el = document.getElementById('pc-' + p);
+    if (el) el.textContent = cnt[p];
+  });
+}
+
+// =====================================================
+// DSA DEMO PANEL — Interactive demonstrations
+// =====================================================
+var SAMPLE = [
+  { id:1,  name:'Arjun Sharma',  age:28, plan:'Gold',     goal:'Muscle Gain' },
+  { id:2,  name:'Priya Mehta',   age:22, plan:'Platinum', goal:'Weight Loss' },
+  { id:3,  name:'Ravi Kumar',    age:35, plan:'Silver',   goal:'Endurance'   },
+  { id:4,  name:'Sneha Nair',    age:24, plan:'Diamond',  goal:'Flexibility' },
+  { id:5,  name:'Mohan Das',     age:40, plan:'Gold',     goal:'General Fitness' },
+  { id:6,  name:'Kavitha Rao',   age:19, plan:'Silver',   goal:'Weight Loss' },
+  { id:7,  name:'Deepak Singh',  age:32, plan:'Platinum', goal:'Muscle Gain' },
+  { id:8,  name:'Ananya Iyer',   age:27, plan:'Diamond',  goal:'Weight Loss' },
+  { id:9,  name:'Suresh Pillai', age:45, plan:'Silver',   goal:'General Fitness' },
+  { id:10, name:'Zara Khan',     age:21, plan:'Gold',     goal:'Endurance'   }
+];
+
+function showOut(id, txt) {
+  var el = document.getElementById(id);
+  el.textContent = txt;
+  el.classList.add('show');
+}
+
+function demoArr() {
+  var goldMembers = SAMPLE.filter(function(m){ return m.plan === 'Gold'; }).map(function(m){ return m.name; });
+  var firstNames  = SAMPLE.map(function(m){ return m.name.split(' ')[0]; });
+  var lines = [
+    'ARRAY / LIST DEMO',
+    '─────────────────────────────────────',
+    'Array length         : ' + SAMPLE.length + ' members',
+    'get(index 0)         : ' + SAMPLE[0].name + ' (age ' + SAMPLE[0].age + ')',
+    'get(index 9)         : ' + SAMPLE[9].name + ' (age ' + SAMPLE[9].age + ')',
+    'filter (Gold plan)   : ' + goldMembers.join(', '),
+    'map    (first names) : ' + firstNames.join(', '),
+    'reduce (total count) : ' + SAMPLE.reduce(function(s){ return s+1; }, 0) + ' members',
+    '─────────────────────────────────────',
+    'Time (traverse) : O(n)',
+    'Space           : O(n) for storage',
+    'Used in project : members[], trainers[],',
+    '                  equipment[], attendance[]'
+  ];
+  console.log('%c[ARRAY DEMO]', 'color:#ffd700;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-arr', lines.join('\n'));
+}
+
+function demoStack() {
+  var stk = [];
+  var actions = ['ADD_MEMBER: Arjun', 'ADD_TRAINER: Vikram', 'CHECKIN: Arjun', 'ADD_MEMBER: Priya'];
+  var lines = ['STACK (LIFO) DEMO', '─────────────────────────────────────'];
+  actions.forEach(function(a){ stk.push(a); lines.push('PUSH → "' + a + '"  | size: ' + stk.length); });
+  lines.push('─────────────────────────────────────');
+  lines.push('peek() → "' + stk[stk.length-1] + '"');
+  var popped = stk.pop();
+  lines.push('pop()  → "' + popped + '"  (undo this action)');
+  lines.push('peek() → "' + stk[stk.length-1] + '"');
+  lines.push('size   → ' + stk.length);
+  lines.push('─────────────────────────────────────');
+  lines.push('LIFO: Last pushed is first popped');
+  lines.push('Used : Undo / Action History feature');
+  console.log('%c[STACK DEMO]', 'color:#ff7700;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-stk', lines.join('\n'));
+}
+
+function demoQueue() {
+  var q = [];
+  var ppl = ['Arjun Sharma', 'Priya Mehta', 'Ravi Kumar', 'Sneha Nair'];
+  var lines = ['QUEUE (FIFO) DEMO', '─────────────────────────────────────'];
+  ppl.forEach(function(p){ q.push(p); lines.push('ENQUEUE → "' + p + '"  | size: ' + q.length); });
+  lines.push('─────────────────────────────────────');
+  lines.push('front() → "' + q[0] + '"');
+  lines.push('rear()  → "' + q[q.length-1] + '"');
+  var dq = q.shift();
+  lines.push('DEQUEUE ← "' + dq + '"');
+  lines.push('front() → "' + q[0] + '" (next in line)');
+  lines.push('size    → ' + q.length);
+  lines.push('─────────────────────────────────────');
+  lines.push('FIFO: First enqueued is first dequeued');
+  lines.push('Used : GYM daily check-in waiting line');
+  console.log('%c[QUEUE DEMO]', 'color:#00e5ff;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-que', lines.join('\n'));
+}
+
+function demoBubble() {
+  var before = SAMPLE.map(function(m){ return m.name.split(' ')[0]; });
+  var result = bubbleSort(SAMPLE, 'name');
+  var after  = result.sorted.map(function(m){ return m.name.split(' ')[0]; });
+  var lines = [
+    'BUBBLE SORT by "name"',
+    '─────────────────────────────────────',
+    'Before : [' + before.join(', ') + ']',
+    'After  : [' + after.join(', ') + ']',
+    '─────────────────────────────────────',
+    'Comparisons : ' + result.cmp,
+    'Swaps       : ' + result.sw,
+    '─────────────────────────────────────',
+    'How    : Compare a[j] and a[j+1], swap if a[j]>a[j+1]',
+    'Passes : n-1 passes, inner loop shrinks each pass',
+    'Time   : O(n²) worst | O(n) best (already sorted)',
+    'Space  : O(1) — sorts in-place',
+    'Used   : Sort members by name A to Z'
+  ];
+  console.log('%c[BUBBLE SORT DEMO]', 'color:#39ff14;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-bub', lines.join('\n'));
+}
+
+function demoSelect() {
+  var before = SAMPLE.map(function(m){ return m.age; });
+  var result = selectionSort(SAMPLE, 'age');
+  var after  = result.sorted.map(function(m){ return m.age; });
+  var lines = [
+    'SELECTION SORT by "age"',
+    '─────────────────────────────────────',
+    'Before : [' + before.join(', ') + ']',
+    'After  : [' + after.join(', ') + ']',
+    '─────────────────────────────────────',
+    'Comparisons : ' + result.cmp,
+    'Swaps       : ' + result.sw,
+    '─────────────────────────────────────',
+    'How    : Find minimum in unsorted part, place at i',
+    'Time   : O(n²) — same for all cases',
+    'Space  : O(1) — sorts in-place',
+    'Best   : Minimum number of swaps',
+    'Used   : Sort members by age'
+  ];
+  console.log('%c[SELECTION SORT DEMO]', 'color:#39ff14;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-sel', lines.join('\n'));
+}
+
+function demoInsert() {
+  var before = SAMPLE.map(function(m){ return m.plan; });
+  var result = insertionSort(SAMPLE, 'plan');
+  var after  = result.sorted.map(function(m){ return m.plan; });
+  var lines = [
+    'INSERTION SORT by "plan"',
+    '─────────────────────────────────────',
+    'Before : [' + before.join(', ') + ']',
+    'After  : [' + after.join(', ') + ']',
+    '─────────────────────────────────────',
+    'Comparisons : ' + result.cmp,
+    'Shifts      : ' + result.sh,
+    '─────────────────────────────────────',
+    'How    : Pick element, insert into correct position',
+    'Time   : O(n²) worst | O(n) best case',
+    'Space  : O(1) — sorts in-place',
+    'Best   : Works great on nearly-sorted data',
+    'Used   : Sort members by membership plan'
+  ];
+  console.log('%c[INSERTION SORT DEMO]', 'color:#39ff14;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-ins', lines.join('\n'));
+}
+
+function demoLinear() {
+  var query = 'a';
+  var lq = query.toLowerCase();
+  var cmp = 0;
+  var res = [];
+  for (var i = 0; i < SAMPLE.length; i++) {
+    cmp++;
+    if (SAMPLE[i].name.toLowerCase().indexOf(lq) !== -1 ||
+        SAMPLE[i].goal.toLowerCase().indexOf(lq) !== -1) {
+      res.push({ idx: i, name: SAMPLE[i].name });
+    }
+  }
+  var lines = [
+    'LINEAR SEARCH — query: "' + query + '" (name or goal)',
+    '─────────────────────────────────────',
+    'Scanned all ' + cmp + ' elements one by one',
+    'Matches found : ' + res.length,
+    '─────────────────────────────────────'
+  ];
+  res.forEach(function(r){ lines.push('  [index ' + r.idx + '] ' + r.name); });
+  lines = lines.concat([
+    '─────────────────────────────────────',
+    'How    : Check each element a[0], a[1], ... a[n-1]',
+    'Time   : O(n) — scans entire array',
+    'Space  : O(1)',
+    'Works  : On UNSORTED data',
+    'Used   : Full-text member search'
+  ]);
+  console.log('%c[LINEAR SEARCH DEMO]', 'color:#00e5ff;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-lin', lines.join('\n'));
+}
+
+function demoBinary() {
+  var target = 'Sneha Nair';
+  var sorted = SAMPLE.slice().sort(function(a, b){
+    return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+  });
+  var t = target.toLowerCase();
+  var lo = 0, hi = sorted.length - 1, steps = 0, foundIdx = -1;
+  var log = [];
+  while (lo <= hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    steps++;
+    var mv = sorted[mid].name.toLowerCase();
+    log.push('Step ' + steps + ': lo=' + lo + ' | mid=' + mid + ' | hi=' + hi + ' → "' + sorted[mid].name + '"');
+    if (mv === t) { foundIdx = mid; break; }
+    else if (mv < t) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  var lines = [
+    'BINARY SEARCH — target: "' + target + '"',
+    '(Array sorted first — required!)',
+    '─────────────────────────────────────'
+  ].concat(log).concat([
+    '─────────────────────────────────────',
+    'Result : ' + (foundIdx >= 0 ? 'FOUND at sorted index ' + foundIdx : 'NOT FOUND'),
+    'Steps  : ' + steps + '  (Linear Search: up to ' + SAMPLE.length + ' steps)',
+    '─────────────────────────────────────',
+    'How    : mid = (lo+hi)/2, compare, halve search space',
+    'Time   : O(log n) — very fast',
+    'Space  : O(1) — iterative version',
+    'Needs  : Pre-sorted array',
+    'Used   : Fast name-based member lookup'
+  ]);
+  console.log('%c[BINARY SEARCH DEMO]', 'color:#00e5ff;font-size:14px;font-weight:bold');
+  lines.forEach(function(l){ console.log('  ' + l); });
+  showOut('do-bin', lines.join('\n'));
+}
+
+// =====================================================
+// INIT — Page Load
+// =====================================================
+window.onload = function() {
+  document.getElementById('attD').value = new Date().toISOString().split('T')[0];
+  refreshDash();
+
+  setTimeout(function(){
+    console.log('%c╔═══════════════════════════════════════════════════════════╗', 'color:#ff3c00;font-size:11px');
+    console.log('%c║       FIT LIFE GYM Management System — Loaded             ║', 'color:#ff3c00;font-weight:bold;font-size:12px');
+    console.log('%c╠═══════════════════════════════════════════════════════════╣', 'color:#ff3c00;font-size:11px');
+    console.log('%c║  DSA Concepts:                                            ║', 'color:#888');
+    console.log('%c║  1. Array/List   2. Stack(LIFO)   3. Queue(FIFO)          ║', 'color:#39ff14');
+    console.log('%c║  4. Bubble Sort  5. Selection Sort  6. Insertion Sort      ║', 'color:#39ff14');
+    console.log('%c║  7. Linear Search O(n)   8. Binary Search O(log n)         ║', 'color:#39ff14');
+    console.log('%c╠═══════════════════════════════════════════════════════════╣', 'color:#ff3c00;font-size:11px');
+    console.log('%c║  Go to DSA Demo tab for interactive demonstrations        ║', 'color:#ffd700');
+    console.log('%c╚═══════════════════════════════════════════════════════════╝', 'color:#ff3c00;font-size:11px');
+  }, 800);
+};
+
+</script>
+</body>
+</html>
